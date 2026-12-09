@@ -1,6 +1,6 @@
-# Sungho DM Archive
+# 성호 위버스 디엠
 
-A simple, cute, searchable static fan archive. The website is currently a starter page with no messages added yet.
+성호 디엠 아카이브
 
 ## Add messages and media
 
