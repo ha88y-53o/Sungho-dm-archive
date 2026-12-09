@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f8">
+  <meta name="description" content="An unofficial, fan-made message archive.">
+  <title>DM archive — 성호 위버스 디엠</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #403b42;
+      --muted: #827b84;
+      --pink: #f5dce6;
+      --pink-strong: #d98aaa;
+      --line: #f0e8eb;
+      --shadow: 0 12px 35px rgba(81, 56, 70, .07);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff9f8; color: var(--ink); font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    header { padding: 38px 20px 24px; text-align: center; }
+    .badge { display: inline-block; padding: 5px 11px; border-radius: 999px; background: #fcebf1; color: #96647a; font-size: .78rem; font-weight: 700; letter-spacing: .04em; }
+    h1 { margin: 12px 0 4px; font-size: clamp(1.7rem, 5vw, 2.45rem); letter-spacing: -.04em; }
+    .intro { margin: 0 auto; max-width: 520px; color: var(--muted); }
+    main { width: min(760px, calc(100% - 28px)); margin: 0 auto 60px; }
+    .back { display: inline-block; margin: 0 0 16px 4px; color: #96647a; font-weight: 600; text-decoration: none; }
+    .toolbar { position: sticky; top: 8px; z-index: 2; display: grid; grid-template-columns: 1fr auto; gap: 9px; padding: 10px; background: rgba(255,253,252,.94); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); backdrop-filter: blur(10px); }
+    input, select { min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); font: inherit; }
+    input:focus, select:focus { outline: 3px solid #f8e4ec; border-color: var(--pink-strong); }
+    #count { min-height: 24px; margin: 15px 4px 8px; color: var(--muted); font-size: .9rem; }
+    .day { margin: 26px 0 12px; text-align: center; color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .message { display: flex; flex-direction: column; align-items: flex-start; margin: 12px 0; }
+    .bubble { max-width: min(88%, 580px); padding: 13px 16px; border: 1px solid #f3e7ec; border-radius: 5px 19px 19px 19px; background: white; box-shadow: 0 5px 16px rgba(81,56,70,.045); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 5px 5px 0; color: var(--muted); font-size: .78rem; }
+    .tag { padding: 2px 8px; border-radius: 99px; background: #fcebf1; color: #96647a; }
+    .media { display: block; max-width: min(88%, 520px); max-height: 520px; margin-top: 9px; border-radius: 16px; background: #f7eef1; object-fit: contain; }
+    video.media { width: min(88%, 520px); }
+    .empty { margin-top: 22px; padding: 36px 22px; border: 1px dashed #e9cbd7; border-radius: 20px; background: rgba(255,255,255,.7); text-align: center; }
+    .empty strong { display: block; margin-bottom: 5px; font-size: 1.1rem; }
+    .empty p { margin: 0; color: var(--muted); }
+    footer { padding: 18px 20px 30px; text-align: center; color: var(--muted); font-size: .78rem; }
+    @media (max-width: 480px) { header { padding-top: 28px; } .toolbar { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="badge">UNOFFICIAL FAN ARCHIVE</span>
+    <h1>성호 위버스 디엠 <span aria-hidden="true">♡</span></h1>
+    <p class="intro">A little place to revisit the messages and memories.</p>
+  </header>
+  <main>
+    <a class="back" href="./">← Home</a>
+    <div class="toolbar" role="search">
+      <input id="search" type="search" placeholder="Search messages or tags…" aria-label="Search messages or tags">
+      <select id="sort" aria-label="Sort messages"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <section id="archive" aria-label="Archived messages"></section>
+    <div id="empty" class="empty" hidden><strong>Your archive is ready to begin ✨</strong><p>Messages will appear here once they’re added.</p></div>
+  </main>
+  <footer>Fan-made archive; not affiliated with Weverse, the artist, or their agency.</footer>
+  <script>
+    const archive = document.querySelector('#archive');
+    const search = document.querySelector('#search');
+    const sort = document.querySelector('#sort');
+    const count = document.querySelector('#count');
+    const empty = document.querySelector('#empty');
+    let messages = [];
+
+    function render() {
+      const query = search.value.trim().toLocaleLowerCase();
+      const matches = messages.filter(message => [message.text, ...(message.tags || [])].join(' ').toLocaleLowerCase().includes(query));
+      matches.sort((a, b) => sort.value === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+      archive.replaceChildren();
+      count.textContent = messages.length ? `${matches.length} of ${messages.length} messages` : '';
+      empty.hidden = messages.length > 0;
+      let previousDate = '';
+      for (const message of matches) {
+        if (message.date !== previousDate) {
+          const day = document.createElement('h2');
+          day.className = 'day';
+          day.textContent = new Date(`${message.date}T12:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+          archive.append(day);
+          previousDate = message.date;
+        }
+        const item = document.createElement('article');
+        item.className = 'message';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = message.text;
+        item.append(bubble);
+        if (message.media) {
+          const media = document.createElement(message.mediaType === 'video' ? 'video' : 'img');
+          media.className = 'media';
+          media.src = message.media;
+          media.alt = message.mediaAlt || 'Media attached to this archived message';
+          if (message.mediaType === 'video') { media.controls = true; media.preload = 'metadata'; }
+          item.append(media);
+        }
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        if (message.time) meta.append(document.createTextNode(message.time));
+        for (const tag of message.tags || []) {
+          const label = document.createElement('span');
+          label.className = 'tag';
+          label.textContent = `#${tag}`;
+          meta.append(label);
+        }
+        if (meta.childNodes.length) item.append(meta);
+        archive.append(item);
+      }
+      if (messages.length && matches.length === 0) {
+        const noResults = document.createElement('div');
+        noResults.className = 'empty';
+        noResults.textContent = 'No messages match that search. Try another word or tag.';
+        archive.append(noResults);
+      }
+    }
+
+    search.addEventListener('input', render);
+    sort.addEventListener('change', render);
+    fetch('./messages.json').then(response => {
+      if (!response.ok) throw new Error('Could not load messages');
+      return response.json();
+    }).then(data => { messages = Array.isArray(data) ? data : []; render(); })
+      .catch(() => { count.textContent = 'The archive data could not be loaded.'; });
+  </script>
+</body>
+</html>
